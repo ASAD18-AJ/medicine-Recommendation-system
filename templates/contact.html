@@ -1,29 +1,12 @@
 {% extends 'base.html' %}
 
-{% block title %}Contact | Health Insight{% endblock %}
+{% block title %}Health Insight | Project Feedback{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="hero-card">
-    <h1 class="hero-title mb-3">Contact us</h1>
-    <p class="hero-subtitle">Whether you have questions, feedback, or want to learn more about the platform, we are here to help.</p>
-  </div>
-
-  <div class="row g-4 mt-2">
-    <div class="col-lg-6">
-      <div class="info-card h-100">
-        <h3 class="h5 mb-3">Get in touch</h3>
-        <p><strong>Email:</strong> asadjahangir2002@gmail.com</p>
-        <p><strong>Phone:</strong> 6207551227</p>
-        <p><strong>Location:</strong> Dhanbad, Jharkhand, India</p>
-      </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="info-card h-100">
-        <h3 class="h5 mb-3">Support</h3>
-        <p class="mb-0">Our team is available to support you with questions about the symptom checker, general feedback, or suggestions for improving the experience.</p>
-      </div>
-    </div>
-  </div>
-</div>
+<header class="page-header">
+  <p class="kicker">Project feedback</p>
+  <h1>Help improve the demo.</h1>
+  <p>Use GitHub to report bugs or share feedback about the interface, API, or model evaluation. Include a fictional example when reporting an issue with predictions.</p>
+  <a class="button primary" href="{{ project_url }}/issues">Open GitHub issues <span aria-hidden="true">↗</span></a>
+</header>
 {% endblock %}
