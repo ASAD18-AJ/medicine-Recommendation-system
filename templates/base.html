@@ -3,46 +3,32 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Health Insight is a machine learning portfolio project for exploring symptom patterns in a training dataset.">
     <title>{% block title %}Health Insight{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='mark.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block scripts %}{% endblock %}
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
-      <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
-          <img class="brand-logo" src="{{ url_for('static', filename='img.png') }}" alt="Health Insight logo">
-          <span>Health Insight</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
-            <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
-            <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
-            <li class="nav-item"><a class="nav-link" href="/developer">Developer</a></li>
-            <li class="nav-item"><a class="nav-link" href="/blog">Blog</a></li>
-          </ul>
-        </div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="{{ url_for('index') }}"><img class="brand-mark" src="{{ url_for('static', filename='mark.png') }}" alt="" width="32" height="32">Health Insight</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="{{ url_for('index') }}" {% if request.endpoint in ('index', 'predict') %}aria-current="page"{% endif %}>Demo</a>
+          <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>Model &amp; data</a>
+          <a class="source-link" href="{{ project_url }}">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
-    </nav>
-
-    <main>
+    </header>
+    <main id="main" class="shell">
       {% block content %}{% endblock %}
     </main>
-
-    <footer class="footer">
-      <div class="container">
-        <p class="mb-0">© 2026 Health Insight. Supporting healthier decisions with clear, AI-guided insights.</p>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p>Health Insight <span aria-hidden="true">/</span> Machine learning portfolio project</p>
+        <a href="{{ url_for('contact') }}">Project feedback <span aria-hidden="true">↗</span></a>
       </div>
     </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
-    {% block scripts %}{% endblock %}
   </body>
 </html>

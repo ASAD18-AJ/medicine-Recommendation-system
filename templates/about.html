@@ -1,39 +1,45 @@
 {% extends 'base.html' %}
 
-{% block title %}About | Health Insight{% endblock %}
+{% block title %}Health Insight | Model &amp; Data{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="hero-card">
-    <h1 class="hero-title mb-3">About Health Insight</h1>
-    <p class="hero-subtitle">We combine modern AI with easy-to-understand health guidance so users can take informed steps toward better well-being.</p>
-  </div>
+<header class="page-header">
+  <p class="kicker">Model &amp; data</p>
+  <h1>Inside the classifier.</h1>
+  <p>A linear support vector classifier maps a set of symptoms to one of the labels in the repository’s training dataset.</p>
+</header>
 
-  <div class="row g-4 mt-2">
-    <div class="col-lg-6">
-      <div class="info-card h-100">
-        <h3 class="h5 mb-3">Our vision</h3>
-        <p class="mb-0">We believe health information should be accessible, clear, and practical. Our platform makes it easier for people to understand their symptoms and explore meaningful next steps.</p>
-      </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="info-card h-100">
-        <h3 class="h5 mb-3">How it works</h3>
-        <p class="mb-0">The system uses a trained machine learning model to analyze symptom input and suggest likely conditions, along with descriptions, precautions, medications, diet advice, and exercise recommendations.</p>
-      </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="info-card h-100">
-        <h3 class="h5 mb-3">Why this matters</h3>
-        <p class="mb-0">Medical information can feel overwhelming. We focus on a thoughtful user experience, readable content, and guidance that helps people feel informed without confusion.</p>
-      </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="info-card h-100">
-        <h3 class="h5 mb-3">Our mission</h3>
-        <p class="mb-0">To support healthier decisions through simple, intelligent tools that bring clarity to symptom-based health exploration.</p>
-      </div>
-    </div>
-  </div>
+<dl class="stats-grid" aria-label="Training data summary">
+  <div><dt>Distinct symptom profiles</dt><dd>{{ report.unique_profiles }}</dd></div>
+  <div><dt>Active symptom features</dt><dd>{{ report.active_features }}</dd></div>
+  <div><dt>Dataset labels</dt><dd>{{ report.condition_labels }}</dd></div>
+</dl>
+
+<div class="model-grid">
+  <section class="panel" aria-labelledby="evaluation-title">
+    <h2 id="evaluation-title">Offline evaluation</h2>
+    <p>The {{ '{:,}'.format(report.raw_rows) }} source rows were deduplicated before {{ report.folds }}-fold stratified cross-validation. Each score uses all out-of-fold predictions.</p>
+    <table class="metrics-table">
+      <thead><tr><th scope="col">Test setup</th><th scope="col">Accuracy</th><th scope="col">Macro F1</th></tr></thead>
+      <tbody>
+        {% for key, name in [('majority_baseline', 'Majority-class baseline'), ('linear_svc', 'SVC · full profiles'), ('linear_svc_sparse', 'SVC · three symptoms')] %}
+          {% set metric = report.metrics[key] %}
+          <tr><th scope="row">{{ name }}</th><td>{{ '{:.1%}'.format(metric.accuracy) }}</td><td>{{ '{:.3f}'.format(metric.macro_f1) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>The three-symptom test kept up to {{ report.sparse_features }} randomly chosen symptoms from each held-out profile. It measures the classifier before the demo’s overlap rule is applied.</p>
+    <p class="output-note">These scores describe this dataset. The repository has no external clinical validation or verified patient dataset.</p>
+  </section>
+
+  <section class="panel" id="architecture" aria-labelledby="architecture-title">
+    <h2 id="architecture-title">From input to output</h2>
+    <ol class="pipeline">
+      <li><strong>Validate and encode</strong><p>The Flask form and JSON API validate symptom IDs and encode them as a binary vector.</p></li>
+      <li><strong>Classify</strong><p>A linear SVC trained on the distinct profiles predicts one dataset label.</p></li>
+      <li><strong>Compare</strong><p>The app finds the closest profile for that label by Jaccard similarity and shows the shared symptoms. It withholds the label when fewer than two symptoms overlap.</p></li>
+    </ol>
+    <a class="button secondary" href="{{ project_url }}#readme">View code and API examples <span aria-hidden="true">↗</span></a>
+  </section>
 </div>
 {% endblock %}

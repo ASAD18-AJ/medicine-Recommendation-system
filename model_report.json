@@ -1,0 +1,23 @@
+{
+  "raw_rows": 4920,
+  "unique_profiles": 304,
+  "condition_labels": 41,
+  "active_features": 131,
+  "folds": 5,
+  "seed": 42,
+  "sparse_features": 3,
+  "metrics": {
+    "majority_baseline": {
+      "accuracy": 0.0329,
+      "macro_f1": 0.0016
+    },
+    "linear_svc": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    "linear_svc_sparse": {
+      "accuracy": 0.4967,
+      "macro_f1": 0.463
+    }
+  }
+}

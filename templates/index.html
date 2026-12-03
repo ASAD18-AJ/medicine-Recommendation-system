@@ -1,332 +1,100 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
-{% block title %}Health Insight | Symptom Prediction{% endblock %}
+{% block title %}Health Insight | Symptom Pattern Explorer{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='checker.js') }}" defer></script>{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-  <section class="hero-card">
-    <div class="row align-items-center g-4">
-      <div class="col-lg-7">
-        <h1 class="hero-title">Understand your symptoms with trusted AI guidance.</h1>
-        <p class="hero-subtitle">Enter your symptoms, get a clear prediction, and explore helpful next steps such as precautions, medications, diet tips, and wellness suggestions.</p>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-          <a class="btn btn-primary" href="#predict-form">Try the symptom checker</a>
-          <a class="btn btn-outline-primary" href="/about">Learn more</a>
-        </div>
-      </div>
-      <div class="col-lg-5">
-        <div class="form-card" id="predict-form">
-          <form action="/predict" method="post">
-            <div class="mb-3">
-              <label class="form-label">Select one or more symptoms</label>
-              <input type="text" class="form-control" id="symptomSearch" placeholder="Search symptoms...">
-              <div class="form-text">Search or scroll through the list and tick as many symptoms as you need.</div>
-              <div class="symptom-list mt-2" id="symptomList">
-                {% for option in symptom_options %}
-                  <label class="symptom-option" data-label="{{ option.label }}" data-value="{{ option.value }}">
-                    <input type="checkbox" name="symptoms" value="{{ option.value }}">
-                    <span>{{ option.label }}</span>
-                  </label>
-                {% endfor %}
-              </div>
-              <div class="selected-pill-row mt-2" id="selectedSymptoms"></div>
-            </div>
-
-            <button type="button" id="startSpeechRecognition" class="btn btn-outline-primary mb-3">Use voice input</button>
-            <div class="form-text mb-2">You can say several symptoms in one go, for example: “fever, cough, headache”.</div>
-            <div class="form-control mb-3" id="transcription" style="min-height: 48px; background: #f8fbff;">Voice text will appear here.</div>
-
-            {% if message %}
-            <div class="alert alert-warning py-2">{{ message }}</div>
-            {% endif %}
-
-            <button type="submit" class="btn btn-primary w-100">Predict possible condition</button>
-          </form>
-        </div>
-      </div>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-art" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="kicker">Interactive ML demo</p>
+    <h1 id="hero-title">Explore symptom<br class="hero-break"> patterns.</h1>
+    <p class="hero-description">Build a fictional symptom profile and see how a machine learning model compares it with its training data.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="#checker">Explore symptoms <span aria-hidden="true">↓</span></a>
+      <button class="button secondary" form="symptom-form" name="example" value="skin" type="submit">Try sample case <span aria-hidden="true">↗</span></button>
     </div>
+  </div>
+</section>
+
+<div class="workspace" id="checker">
+  <section class="panel" aria-labelledby="input-title">
+    <div class="panel-heading">
+      <h2 id="input-title">Select symptoms</h2>
+      <p>Choose symptoms for a fictional case, then run the model.</p>
+    </div>
+    <form id="symptom-form" action="{{ url_for('predict', _anchor='checker') }}" method="post" data-checker>
+      <div class="form-toolbar" data-enhanced hidden>
+        <label class="search-box">
+          <span class="visually-hidden">Search symptoms</span>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input type="search" placeholder="Search symptoms" autocomplete="off" aria-controls="symptom-options" data-search>
+        </label>
+        <details class="voice" data-voice hidden>
+          <summary>Voice input</summary>
+          <div class="voice-popover">
+            <p>Say exact symptom names separated by “and” and review the selections. Your browser may process speech through its own service.</p>
+            <button class="button secondary" type="button" data-speak>Start listening</button>
+          </div>
+        </details>
+      </div>
+      <p class="form-status" role="status" data-voice-status hidden></p>
+      <fieldset class="symptom-list" id="symptom-options">
+        <legend class="visually-hidden">Available symptoms</legend>
+        {% for option in options %}
+          <label class="symptom" data-option>
+            <input type="checkbox" name="symptoms" value="{{ option.id }}" {% if option.id in selected %}checked{% endif %}>
+            <span>{{ option.label }}</span>
+          </label>
+        {% endfor %}
+        <p class="empty-search" data-no-results hidden>No symptoms match that search.</p>
+      </fieldset>
+      <div class="selection" data-selection hidden>
+        <div class="selection-header">
+          <span role="status" data-count></span>
+          <button class="text-button" type="button" data-clear hidden>Clear all</button>
+        </div>
+        <div class="chips" data-chips></div>
+      </div>
+      {% if error %}<p class="form-error" role="alert" tabindex="-1" data-initial-focus>{{ error }}</p>{% endif %}
+      <button class="button primary run-button" type="submit">Run model <span aria-hidden="true">→</span></button>
+    </form>
   </section>
 
-  {% if predicted_disease %}
-  <section class="info-section">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="hero-title h3 mb-0">Your AI health insights</h2>
-      <span class="badge bg-success-subtle text-success-emphasis">Results ready</span>
+  <section class="panel output-panel" id="model-output" aria-labelledby="output-title" {% if result %}tabindex="-1" data-initial-focus{% endif %}>
+    <div class="panel-heading">
+      <h2 id="output-title">Model output</h2>
+      <p>Predicted label and shared symptoms from the dataset.</p>
     </div>
-    <div class="result-grid">
-      <div class="result-card">
-        <div class="card-icon icon-disease">🩺</div>
-        <h5>Disease</h5>
-        <p>{{ predicted_disease }}</p>
-        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#diseaseModal">View</button>
+    {% if result %}
+      <p class="form-status" role="status" data-stale-result hidden>Selection changed. Run the model to refresh this result.</p>
+      <div class="result-summary">
+        <p class="kicker">{{ 'Sample case' if sample else 'Submitted case' }}</p>
+        {% if result.status == 'pattern_found' %}
+          <h3>{{ result.condition }}</h3>
+          <p>Predicted dataset label</p>
+        {% else %}
+          <h3>Limited symptom overlap</h3>
+          <p>A result needs at least {{ min_shared }} shared symptoms with its closest training profile. Try the sample case to see a result.</p>
+        {% endif %}
       </div>
-      <div class="result-card">
-        <div class="card-icon icon-desc">ℹ️</div>
-        <h5>Description</h5>
-        <p>Learn more about the condition.</p>
-        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#descriptionModal">View</button>
+      {% if result.matched_symptoms %}
+        <div class="result-detail">
+          <h3>{{ result.matched_symptoms|length }} of {{ result.symptoms|length }} selected symptoms overlap</h3>
+          <p>Shared with the closest training example for this label.</p>
+          <ul class="chips result-chips" aria-label="Shared symptoms">
+            {% for symptom in result.matched_symptoms %}<li>{{ labels[symptom] }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-output">
+        <div class="pattern-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>Ready when you are</h3>
+        <p>Run the sample case or build your own symptom profile.</p>
       </div>
-      <div class="result-card">
-        <div class="card-icon icon-prec">🛡️</div>
-        <h5>Precautions</h5>
-        <p>Helpful steps to take.</p>
-        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#precautionModal">View</button>
-      </div>
-      <div class="result-card">
-        <div class="card-icon icon-med">💊</div>
-        <h5>Medications</h5>
-        <p>Suggested treatment options.</p>
-        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#medicationsModal">View</button>
-      </div>
-      <div class="result-card">
-        <div class="card-icon icon-work">🏃</div>
-        <h5>Workouts</h5>
-        <p>Wellness and movement tips.</p>
-        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#workoutsModal">View</button>
-      </div>
-      <div class="result-card">
-        <div class="card-icon icon-diet">🥗</div>
-        <h5>Diets</h5>
-        <p>Nutrition guidance for recovery.</p>
-        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#dietsModal">View</button>
-      </div>
-    </div>
+    {% endif %}
+    <p class="output-note">{{ demo_notice }}</p>
   </section>
-  {% endif %}
 </div>
-
-<div class="modal fade" id="diseaseModal" tabindex="-1" aria-labelledby="diseaseModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="diseaseModalLabel">Predicted Disease</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-0">{{ predicted_disease }}</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="descriptionModalLabel">Description</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-0">{{ dis_des }}</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="precautionModal" tabindex="-1" aria-labelledby="precautionModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="precautionModalLabel">Precautions</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <ul class="mb-0">
-          {% for i in my_precautions %}
-            <li>{{ i }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="medicationsModal" tabindex="-1" aria-labelledby="medicationsModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="medicationsModalLabel">Medications</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <ul class="mb-0">
-          {% for i in medications %}
-            <li>{{ i }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="workoutsModal" tabindex="-1" aria-labelledby="workoutsModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="workoutsModalLabel">Workouts</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <ul class="mb-0">
-          {% for i in workout %}
-            <li>{{ i }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="dietsModal" tabindex="-1" aria-labelledby="dietsModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title" id="dietsModalLabel">Diets</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <ul class="mb-0">
-          {% for i in my_diet %}
-            <li>{{ i }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-const startSpeechRecognitionButton = document.getElementById('startSpeechRecognition');
-const transcriptionDiv = document.getElementById('transcription');
-const symptomSearch = document.getElementById('symptomSearch');
-const symptomOptions = Array.from(document.querySelectorAll('.symptom-option'));
-const selectedSymptoms = document.getElementById('selectedSymptoms');
-
-if (startSpeechRecognitionButton) {
-  startSpeechRecognitionButton.addEventListener('click', startSpeechRecognition);
-}
-
-function normalizeText(text) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-function filterSymptoms() {
-  const query = normalizeText(symptomSearch?.value || '');
-  symptomOptions.forEach((option) => {
-    const text = normalizeText(option.dataset.label || option.textContent);
-    option.style.display = text.includes(query) ? '' : 'none';
-  });
-}
-
-function updateSelectedChips() {
-  if (!selectedSymptoms) return;
-  const checked = symptomOptions
-    .filter((option) => option.querySelector('input')?.checked)
-    .map((option) => option.dataset.label || option.textContent.trim());
-
-  selectedSymptoms.innerHTML = checked.length
-    ? checked.map((item) => `<span class="selected-pill">${item}</span>`).join('')
-    : '<span class="text-muted">No symptoms selected yet.</span>';
-}
-
-function splitVoicePhrases(transcript) {
-  return transcript
-    .replace(/\b(please|i have|i am having|i feel|symptoms|and|plus|also|my|the|a|an)\b/gi, ' ')
-    .split(/(?:,|;|\s+and\s+|\s+plus\s+|\s+)/i)
-    .map((phrase) => phrase.trim())
-    .filter(Boolean);
-}
-
-function matchVoiceSymptoms(transcript) {
-  const phrases = splitVoicePhrases(transcript);
-  const matches = [];
-
-  symptomOptions.forEach((option) => {
-    const label = normalizeText(option.dataset.label || '');
-    const value = normalizeText(option.dataset.value || '');
-    const labelWords = label.split(' ');
-
-    const isMatched = phrases.some((phrase) => {
-      const normalizedPhrase = normalizeText(phrase);
-      if (!normalizedPhrase) return false;
-
-      const phraseWords = normalizedPhrase.split(' ');
-
-      return (
-        normalizedPhrase === label ||
-        normalizedPhrase === value ||
-        label.includes(normalizedPhrase) ||
-        normalizedPhrase.includes(label) ||
-        labelWords.includes(normalizedPhrase) ||
-        phraseWords.some((word) => labelWords.includes(word) && word.length > 2) ||
-        labelWords.some((word) => normalizedPhrase.includes(word) && word.length > 2)
-      );
-    });
-
-    if (isMatched) {
-      matches.push(option);
-    }
-  });
-
-  return matches;
-}
-
-if (symptomSearch) {
-  symptomSearch.addEventListener('input', filterSymptoms);
-}
-
-symptomOptions.forEach((option) => {
-  const checkbox = option.querySelector('input');
-  if (checkbox) {
-    checkbox.addEventListener('change', updateSelectedChips);
-  }
-});
-
-updateSelectedChips();
-
-function startSpeechRecognition() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    transcriptionDiv.textContent = 'Voice input is not supported in this browser.';
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'en-US';
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onresult = function (event) {
-    const result = event.results[event.results.length - 1][0].transcript;
-    transcriptionDiv.textContent = result;
-
-    const matchedOptions = matchVoiceSymptoms(result);
-    symptomOptions.forEach((option) => {
-      const checkbox = option.querySelector('input');
-      if (!checkbox) return;
-      const shouldSelect = matchedOptions.includes(option);
-      checkbox.checked = shouldSelect;
-    });
-
-    if (symptomSearch) {
-      symptomSearch.value = result;
-      filterSymptoms();
-    }
-
-    updateSelectedChips();
-  };
-
-  recognition.onerror = function () {
-    transcriptionDiv.textContent = 'Voice recognition could not understand the speech. Please try again.';
-  };
-
-  recognition.onend = function () {
-    console.log('Speech recognition ended.');
-  };
-
-  recognition.start();
-}
-</script>
 {% endblock %}
