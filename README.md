@@ -34,6 +34,16 @@ python3.12 -m venv .venv
 
 Open [the local demo](http://127.0.0.1:5000).
 
+## Deploy on Render
+
+Connect the repository to a Python web service and use these settings. Gunicorn uses the port Render provides through `PORT`. [Render’s Flask deployment guide](https://render.com/docs/deploy-flask)
+
+| Setting | Value |
+| --- | --- |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `gunicorn main:app` |
+| Health Check Path | `/healthz` |
+
 ## Model and architecture
 
 Flask serves the Jinja interface and the versioned API. Both call the same prediction service. At startup, the service reads the bundled CSV, derives the feature order and labels, removes duplicates and one constant feature, and trains a linear support vector classifier (SVC). This keeps the model reproducible without requiring a serialized estimator at runtime. [scikit-learn SVC documentation](https://scikit-learn.org/1.6/modules/generated/sklearn.svm.SVC.html)
