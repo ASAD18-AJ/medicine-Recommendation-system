@@ -2,13 +2,14 @@
 
 Health Insight is a full-stack machine learning portfolio project for exploring how a symptom classifier behaves on a small, repetitive dataset. It includes a Flask web app, a JSON API, a model evaluation page, and a reproducible benchmark.
 
-![Health Insight showing the fictional sample case and its four overlapping symptoms](docs/demo.webp)
+![Health Insight sample case showing matched symptoms and four health resource cards](docs/demo.webp)
 
 ## Try the demo
 
 1. Click **Try sample case** to run a fictional skin-symptom profile. The model returns **Fungal infection** as the dataset label and highlights four symptoms shared with a training example.
-2. Clear the selection, choose just **Itching**, and run the model. The app reports **Limited symptom overlap** and withholds the label.
-3. Open **Model & data** to compare full-profile performance with the three-symptom stress test.
+2. Scroll to **Health resources** to see a condition overview, diet, exercise, and care sections with links to public health sources.
+3. Clear the selection, choose just **Itching**, and run the model. The app reports **Limited symptom overlap** and shows general resources.
+4. Open **Model & data** to compare full-profile performance with the three-symptom stress test.
 
 The interface includes searchable checkboxes, removable selections, and optional voice input in compatible browsers. The form and sample case also work with JavaScript disabled.
 
@@ -64,6 +65,7 @@ The explanation uses Jaccard similarity to compare the input with training profi
 | --- | --- |
 | [`main.py`](main.py) | Flask routes, request validation responses, and API |
 | [`health_model.py`](health_model.py) | CSV loading, feature encoding, classifier, and profile comparison |
+| [`health_resources.py`](health_resources.py) | Condition references and educational diet, activity, and care cards |
 | [`evaluate.py`](evaluate.py) and [`model_report.json`](model_report.json) | Reproducible evaluation and the report used by the model page |
 | [`templates/`](templates) and [`static/`](static) | Server-rendered pages, styling, browser interactions, and hero artwork |
 | [`tests/`](tests) and [CI workflow](.github/workflows/ci.yml) | Tests and model-report verification on Windows and Linux |
@@ -121,7 +123,7 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:5000/api/v1/predict' `
 
 This is an educational demo for fictional symptom profiles. The web app and API do not store submitted symptoms, and prediction responses use `Cache-Control: no-store`. Optional voice input uses the browser’s speech recognition service, which may process audio externally.
 
-The app loads `Training.csv` as its only dataset and shows condition labels and feature overlap. The medication, diet, and precaution tables are artifacts of the original recommendation workflow.
+The model is trained on `Training.csv`. The web app uses `description.csv` and links to MedlinePlus, NIDDK, NHLBI, and CDC for background and general education. The original medication, diet, and precaution tables remain research artifacts.
 
 The supplied repository does not document the original source or redistribution license for the bundled dataset. Verify that provenance before redistributing the data or assigning it a license.
 

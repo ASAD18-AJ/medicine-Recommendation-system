@@ -6,6 +6,7 @@ from flask import Flask, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import BadRequest
 
 from health_model import MIN_SHARED_SYMPTOMS, ROOT, SymptomModel, load_training_data
+from health_resources import load_condition_descriptions, result_resources
 
 SAMPLE = ["itching", "skin_rash", "nodal_skin_eruptions", "dischromic_patches"]
 PROJECT_URL = "https://github.com/ASAD18-AJ/medicine-Recommendation-system"
@@ -16,6 +17,7 @@ def create_app():
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
     model = SymptomModel(load_training_data())
+    descriptions = load_condition_descriptions()
     report = json.loads((ROOT / "model_report.json").read_text(encoding="utf-8"))
 
     def checker(selected=(), result=None, error=None, sample=False):
@@ -25,6 +27,7 @@ def create_app():
             labels=model.symptoms,
             selected=selected,
             result=result,
+            resources=result_resources(result, descriptions) if result else None,
             error=error,
             sample=sample,
             min_shared=MIN_SHARED_SYMPTOMS,

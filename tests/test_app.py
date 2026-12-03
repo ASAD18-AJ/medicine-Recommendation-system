@@ -19,7 +19,33 @@ class AppTests(unittest.TestCase):
         self.assertIn(b"Fungal infection", response.data)
         self.assertIn(b"4 of 4 selected symptoms overlap", response.data)
         self.assertIn(b'value="itching" checked', response.data)
+        self.assertIn(b"CDC ringworm prevention", response.data)
         self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_submitted_case_displays_overview_diet_exercise_and_care(self):
+        response = self.client.post("/predict", data={
+            "symptoms": ["abdominal_pain", "acidity", "belly_pain", "bloody_stool", "congestion", "constipation"],
+        })
+        self.assertEqual(response.status_code, 200)
+        for expected in (
+            b"Hemorrhoids",
+            b"2 of 6 selected symptoms overlap",
+            b"Condition overview",
+            b"Diet &amp; nutrition",
+            b"Exercise &amp; activity",
+            b"Precautions &amp; care",
+            b"NIDDK diet and hemorrhoids",
+            b"NIDDK signs of gastrointestinal bleeding",
+        ):
+            self.assertIn(expected, response.data)
+
+    def test_limited_overlap_still_displays_general_resources(self):
+        response = self.client.post("/predict", data={"symptoms": "itching"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Limited symptom overlap", response.data)
+        self.assertIn(b"MedlinePlus nutrition", response.data)
+        self.assertIn(b"CDC physical activity guide", response.data)
+        self.assertNotIn(b"Fungal infection", response.data)
 
     def test_form_rejects_unknown_ids_and_preserves_valid_checks(self):
         response = self.client.post("/predict", data={"symptoms": ["itching", "unknown"]})

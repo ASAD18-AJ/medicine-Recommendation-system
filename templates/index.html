@@ -64,7 +64,7 @@
   <section class="panel output-panel" id="model-output" aria-labelledby="output-title" {% if result %}tabindex="-1" data-initial-focus{% endif %}>
     <div class="panel-heading">
       <h2 id="output-title">Model output</h2>
-      <p>Predicted label and shared symptoms from the dataset.</p>
+      <p>Dataset match, shared symptoms, and educational resources.</p>
     </div>
     {% if result %}
       <p class="form-status" role="status" data-stale-result hidden>Selection changed. Run the model to refresh this result.</p>
@@ -75,7 +75,7 @@
           <p>Predicted dataset label</p>
         {% else %}
           <h3>Limited symptom overlap</h3>
-          <p>A result needs at least {{ min_shared }} shared symptoms with its closest training profile. Try the sample case to see a result.</p>
+          <p>A condition label needs at least {{ min_shared }} shared symptoms with its closest training profile. General resources are available below.</p>
         {% endif %}
       </div>
       {% if result.matched_symptoms %}
@@ -87,14 +87,36 @@
           </ul>
         </div>
       {% endif %}
+      <a class="resource-jump" href="#health-resources">View diet, exercise &amp; care <span aria-hidden="true">↓</span></a>
     {% else %}
       <div class="empty-output">
         <div class="pattern-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <h3>Ready when you are</h3>
-        <p>Run the sample case or build your own symptom profile.</p>
+        <p>Click Run model or try the sample case to see the result, diet, exercise, and care resources.</p>
       </div>
     {% endif %}
     <p class="output-note">{{ demo_notice }}</p>
   </section>
 </div>
+{% if resources %}
+<section class="result-resources" id="health-resources" aria-labelledby="health-resources-title" tabindex="-1">
+  <header class="panel-heading">
+    <h2 id="health-resources-title">Health resources</h2>
+    {% if result.condition %}
+      <p>Background on the {{ result.condition }} dataset label and related health topics.</p>
+    {% else %}
+      <p>General reading for a case with limited symptom overlap.</p>
+    {% endif %}
+  </header>
+  <div class="resource-grid">
+    {% for title, resource in resources.items() %}
+      <article class="panel resource-card">
+        <h3>{{ title }}</h3>
+        <p>{{ resource.text }}</p>
+        <a href="{{ resource.url }}">{{ resource.source }}&nbsp;<span aria-hidden="true">↗</span></a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}
