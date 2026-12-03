@@ -8,6 +8,7 @@ permissions:
 jobs:
   verify:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -17,6 +18,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python evaluate.py --check
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run application tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify the model report
+        run: python evaluate.py --check
